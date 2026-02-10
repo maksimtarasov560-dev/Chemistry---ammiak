@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Тренажёр: Аммиак | 10-балльная система</title>
+  <style>
+    :root {
+      --soft-blue: #e6f2ff;
+      --blue: #4a90e2;
+      --dark-blue: #2c5aa0;
+      --light-bg: #f8fbff;
+      --text: #2d3748;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --danger: #f44336;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e6f7ff, #f0f8ff);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.15);
+    }
+
+    h1 {
+      color: var(--dark-blue);
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--blue);
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .step-title {
+      font-size: 1.4rem;
+      color: var(--dark-blue);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-title::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      background: var(--blue);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .input-group {
+      margin: 1rem 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    button {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: var(--dark-blue);
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    .timer {
+      background: var(--soft-blue);
+      padding: 0.7rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--dark-blue);
+      margin: 1rem 0;
+    }
+
+    .progress-container {
+      height: 24px;
+      background: #e0eaf5;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--blue);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-item {
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: #f9fbff;
+      border-left: 4px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .option {
+      padding: 0.6rem;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option:hover {
+      background: #e6f2ff;
+      border-color: var(--blue);
+    }
+
+    .option.selected {
+      background: var(--soft-blue);
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.6rem;
+      text-align: center;
+    }
+    th { background: var(--soft-blue); }
+
+    .fill-blank input {
+      width: 100px;
+      display: inline-block;
+      margin: 0 4px;
+      text-align: center;
+    }
+
+    .result {
+      text-align: center;
+      font-size: 1.4rem;
+      margin: 1.5rem 0;
+      padding: 1.2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .hidden { display: none; }
+
+    /* Колба */
+    .flask-container {
+      text-align: center;
+      margin: 2rem 0;
+      position: relative;
+    }
+
+    .flask {
+      width: 120px;
+      height: 200px;
+      margin: 0 auto;
+      position: relative;
+      background: #fff;
+      border: 2px solid #aaa;
+      border-radius: 10px 10px 30px 30px;
+      overflow: hidden;
+    }
+
+    .flask-neck {
+      width: 40px;
+      height: 60px;
+      background: #fff;
+      border: 2px solid #aaa;
+      margin: 0 auto;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+    }
+
+    .liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #4a90e2;
+      opacity: 0.8;
+      transition: height 0.5s ease;
+    }
+
+    .flask-label {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.9rem;
+      color: var(--dark-blue);
+      font-weight: 600;
+    }
+
+    .reflexion-text {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 0.5rem; }
+      h1 { font-size: 1.5rem; }
+      .fill-blank input { width: 80px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Шаг 0: Ввод данных -->
+    <div id="step0" class="card">
+      <h1>🔬 Интерактивный тренажёр по химии</h1>
+      <p class="subtitle">Тема: Аммиак — получение, свойства и применение</p>
+
+      <div class="input-group">
+        <label for="name">Фамилия и имя:</label>
+        <input type="text" id="name" placeholder="Например: Иванов Иван">
+      </div>
+      <div class="input-group">
+        <label for="class">Класс:</label>
+        <input type="text" id="class" placeholder="Например: 9Б">
+      </div>
+
+      <button onclick="startStep(1)">Начать обучение →</button>
+    </div>
+
+    <!-- Шаг 1: Теория -->
+    <div id="step1" class="card hidden">
+      <h2 class="step-title">📚 Теория: Аммиак (NH₃)</h2>
+
+      <h3>Строение</h3>
+      <p>Молекула аммиака — NH₃, имеет форму треугольной пирамиды. Азот связан с тремя атомами водорода ковалентными связями. У азота одна неподелённая электронная пара → молекула полярна.</p>
+
+      <h3>Физические свойства</h3>
+      <ul>
+        <li>Бесцветный газ с резким запахом</li>
+        <li>Хорошо растворяется в воде (1 л воды растворяет ~700 л NH₃)</li>
+        <li>Раствор называется <strong>аммиачная вода</strong> или <strong>нашатырный спирт</strong></li>
+      </ul>
+
+      <h3>Получение</h3>
+      <p><strong>Лабораторный способ:</strong><br>
+      NH₄Cl + NaOH → NH₃↑ + NaCl + H₂O<br>
+      (NH₄)₂SO₄ + Ca(OH)₂ → 2NH₃↑ + CaSO₄ + 2H₂O</p>
+
+      <p><strong>Промышленный способ (синтез Габера):</strong><br>
+      N₂ + 3H₂ ⇌ 2NH₃ + 92 кДж (высокое давление, катализатор Fe)</p>
+
+      <h3>Химические свойства</h3>
+      <ul>
+        <li>С водой: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ → щелочная среда</li>
+        <li>С кислотами: NH₃ + HCl → NH₄Cl (белый дым)</li>
+        <li>С кислородом (с катализатором): 4NH₃ + 5O₂ → 4NO + 6H₂O</li>
+        <li>Горение без катализатора: 4NH₃ + 3O₂ → 2N₂ + 6H₂O</li>
+      </ul>
+
+      <h3>Применение</h3>
+      <ul>
+        <li>Производство удобрений (селитры, карбамид)</li>
+        <li>Холодильные установки (в парообразном состоянии)</li>
+        <li>Медицина (нашатырный спирт)</li>
+        <li>Синтез азотной кислоты, волокон, пластмасс</li>
+      </ul>
+
+      <button onclick="startStep(2)">Перейти к заданиям →</button>
+    </div>
+
+    <!-- Шаг 2: Уровни заданий -->
+    <div id="step2" class="card hidden">
+      <h2 class="step-title">📝 Задания (3 уровня, по 5 заданий)</h2>
+      <p>На каждый уровень отводится <strong>10 минут</strong>. Максимум — <strong>30 баллов</strong>.</p>
+
+      <div id="timer" class="timer">⏳ Ожидание старта...</div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <!-- УРОВЕНЬ 1 -->
+      <div id="level1" class="quiz-section">
+        <h3>Уровень 1: Базовый (макс. 10 баллов)</h3>
+
+        <div class="quiz-item">
+          <div class="quiz-question">1. Вставьте пропущенные слова:</div>
+          <div class="fill-blank">
+            Аммиак — это ________ газ с ________ запахом, формула которого ________.
+          </div>
+          <input type="text" id="l1q1a" placeholder="состояние"><span> </span>
+          <input type="text" id="l1q1b" placeholder="характер"><span> </span>
+          <input type="text" id="l1q1c" placeholder="формула">
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">2. Выберите правильное уравнение получения аммиака в лаборатории:</div>
+          <div class="options">
+            <div class="option" data-answer="a">а) N₂ + 3H₂ → 2NH₃</div>
+            <div class="option" data-answer="b">б) NH₄Cl + NaOH → NH₃ + NaCl + H₂O</div>
+            <div class="option" data-answer="c">в) 2NH₄NO₃ → 2N₂ + O₂ + 4H₂O</div>
+            <div class="option" data-answer="d">г) NH₃ + H₂O → NH₄OH</div>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">3. Какой индикатор изменит цвет в растворе аммиака?</div>
+          <div class="options">
+            <div class="option" data-answer="a">а) Лакмус → красный</div>
+            <div class="option" data-answer="b">б) Фенолфталеин → малиновый</div>
+            <div class="option" data-answer="c">в) Метилоранж → красный</div>
+            <div class="option" data-answer="d">г) Никакой</div>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">4. Сколько атомов водорода в молекуле аммиака?</div>
+          <input type="number" id="l1q4" placeholder="Целое число">
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">5. Как называется водный раствор аммиака?</div>
+          <input type="text" id="l1q5" placeholder="Название">
+        </div>
+      </div>
+
+      <!-- УРОВЕНЬ 2 -->
+      <div id="level2" class="quiz-section hidden">
+        <h3>Уровень 2: Средний (макс. 10 баллов)</h3>
+
+        <div class="quiz-item">
+          <div class="quiz-question">1. Заполните таблицу «Свойства аммиака»:</div>
+          <table>
+            <tr><th>Свойство</th><th>Описание</th></tr>
+            <tr>
+              <td>Физическое состояние (н.у.)</td>
+              <td><input type="text" id="l2q1a" placeholder="газ/жидкость"></td>
+            </tr>
+            <tr>
+              <td>Растворимость в воде</td>
+              <td><input type="text" id="l2q1b" placeholder="хорошая/плохая"></td>
+            </tr>
+            <tr>
+              <td>Реакция с HCl</td>
+              <td><input type="text" id="l2q1c" placeholder="продукт"></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">2. Сопоставьте процесс и его название:</div>
+          <table>
+            <tr><th>Процесс</th><th>Название</th></tr>
+            <tr>
+              <td>N₂ + 3H₂ → 2NH₃</td>
+              <td><select id="l2q2a"><option>—</option><option>Синтез Габера</option><option>Крекинг</option><option>Электролиз</option></select></td>
+            </tr>
+            <tr>
+              <td>NH₄Cl → NH₃ + HCl</td>
+              <td><select id="l2q2b"><option>—</option><option>Термическое разложение</option><option>Гидролиз</option><option>Нейтрализация</option></select></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">3. Почему аммиак легче воздуха?</div>
+          <textarea id="l2q3" rows="2" placeholder="Объясните..."></textarea>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">4. Какой катализатор используется в промышленном синтезе аммиака?</div>
+          <input type="text" id="l2q4" placeholder="Элемент">
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">5. Верно ли утверждение: «Аммиак горит в кислороде без катализатора, образуя азот»?</div>
+          <div class="options">
+            <div class="option" data-answer="yes">Да</div>
+            <div class="option" data-answer="no">Нет</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- УРОВЕНЬ 3 -->
+      <div id="level3" class="quiz-section hidden">
+        <h3>Уровень 3: Продвинутый (макс. 10 баллов)</h3>
+
+        <div class="quiz-item">
+          <div class="quiz-question">1. Рассчитайте объём аммиака (н.у.), который можно получить из 10,7 г хлорида аммония при реакции с избытком NaOH.</div>
+          <textarea id="l3q1" rows="3" placeholder="Решение: уравнение, расчёт, ответ"></textarea>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">2. Объясните, почему в промышленном синтезе аммиака используют высокое давление.</div>
+          <textarea id="l3q2" rows="3" placeholder="Ответ..."></textarea>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">3. Какой объём 10%-ного раствора серной кислоты (ρ = 1,07 г/мл) потребуется для нейтрализации 4,48 л NH₃ (н.у.)?</div>
+          <textarea id="l3q3" rows="3" placeholder="Расчёт..."></textarea>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">4. Предложите два применения аммиака в быту и промышленности.</div>
+          <textarea id="l3q4" rows="2" placeholder="1. ... 2. ..."></textarea>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-question">5. Почему аммиак нельзя собирать методом вытеснения воды? Ответ обоснуйте.</div>
+          <textarea id="l3q5" rows="2" placeholder="Обоснование..."></textarea>
+        </div>
+      </div>
+
+      <button id="nextLevelBtn" onclick="nextLevel()">→ Следующий уровень</button>
+    </div>
+
+    <!-- Шаг 3: Результаты -->
+    <div id="step3" class="card hidden">
+      <h2 class="step-title">✅ Ваш результат</h2>
+
+      <div class="result" id="finalResult"></div>
+
+      <div class="flask-container">
+        <div class="flask">
+          <div class="flask-neck"></div>
+          <div class="flask-label">Заполните колбу</div>
+          <div class="liquid" id="liquid" style="height: 0%;"></div>
+        </div>
+        <p class="reflexion-text">Проведите пальцем (или мышью) по колбе, чтобы заполнить её. Когда она будет полной — появится вопрос для рефлексии.</p>
+      </div>
+
+      <button id="restartBtn" class="hidden" onclick="restart()">Начать заново</button>
+    </div>
+  </div>
+
+  <script>
+    let currentLevel = 1;
+    let timerInterval;
+    let startTime;
+    let answers = {};
+
+    function startStep(step) {
+      document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step${step}`).classList.remove('hidden');
+
+      if (step === 2) {
+        startTimer();
+        showLevel(1);
+      }
+    }
+
+    function startTimer() {
+      const timerEl = document.getElementById('timer');
+      const progressBar = document.getElementById('progressBar');
+      const duration = 10 * 60;
+      startTime = Date.now();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const remaining = Math.max(0, duration - elapsed);
+
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timerEl.textContent = `⏱️ Осталось: ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        progressBar.style.width = `${Math.min(100, ((duration - remaining) / duration) * 100)}%`;
+
+        if (remaining === 0) {
+          clearInterval(timerInterval);
+          timerEl.textContent = "⏰ Время вышло!";
+          if (currentLevel < 3) setTimeout(() => nextLevel(), 2000);
+        }
+      }, 1000);
+    }
+
+    function showLevel(level) {
+      currentLevel = level;
+      document.querySelectorAll('.quiz-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`level${level}`).classList.remove('hidden');
+
+      if (level === 1) {
+        document.getElementById('nextLevelBtn').textContent = "→ Перейти к уровню 2";
+      } else if (level === 2) {
+        document.getElementById('nextLevelBtn').textContent = "→ Перейти к уровню 3";
+      } else {
+        document.getElementById('nextLevelBtn').textContent = "✅ Проверить все задания";
+        document.getElementById('nextLevelBtn').onclick = checkAll;
+      }
+    }
+
+    function nextLevel() {
+      if (currentLevel < 3) {
+        clearInterval(timerInterval);
+        startTimer();
+        showLevel(currentLevel + 1);
+      } else {
+        checkAll();
+      }
+    }
+
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('option')) {
+        const parent = e.target.closest('.quiz-item');
+        const questionText = parent.querySelector('.quiz-question').textContent;
+        const selected = parent.querySelector('.option.selected');
+        if (selected) selected.classList.remove('selected');
+        e.target.classList.add('selected');
+        answers[questionText] = e.target.dataset.answer;
+      }
+    });
+
+    function checkAll() {
+      clearInterval(timerInterval);
+      document.getElementById('timer').textContent = "✅ Проверка завершена";
+
+      // === УРОВЕНЬ 1 ===
+      let score1 = 0;
+
+      const q1a = document.getElementById('l1q1a').value.trim().toLowerCase();
+      const q1b = document.getElementById('l1q1b').value.trim().toLowerCase();
+      const q1c = document.getElementById('l1q1c').value.trim().toUpperCase();
+      if ((q1a.includes('газ') || q1a.includes('gaseous')) && 
+          (q1b.includes('резкий') || q1b.includes('sharp')) && 
+          (q1c === 'NH3' || q1c === 'NH₃')) score1 += 2;
+
+      if (answers['2. Выберите правильное уравнение получения аммиака в лаборатории:'] === 'b') score1 += 2;
+      if (answers['3. Какой индикатор изменит цвет в растворе аммиака?'] === 'b') score1 += 2;
+
+      const q4 = parseInt(document.getElementById('l1q4').value);
+      if (q4 === 3) score1 += 2;
+
+      const q5 = document.getElementById('l1q5').value.trim().toLowerCase();
+      if (q5.includes('аммиачная') || q5.includes('нашатырный')) score1 += 2;
+
+      // === УРОВЕНЬ 2 ===
+      let score2 = 0;
+
+      const l2q1a = document.getElementById('l2q1a').value.trim().toLowerCase();
+      const l2q1b = document.getElementById('l2q1b').value.trim().toLowerCase();
+      const l2q1c = document.getElementById('l2q1c').value.trim().toUpperCase();
+      if (l2q1a.includes('газ')) score2 += 1;
+      if (l2q1b.includes('хорош')) score2 += 1;
+      if (l2q1c === 'NH4CL' || l2q1c === 'NH₄Cl' || l2q1c.includes('хлорид аммония')) score2 += 1;
+
+      const l2q2a = document.getElementById('l2q2a').value;
+      const l2q2b = document.getElementById('l2q2b').value;
+      if (l2q2a === 'Синтез Габера') score2 += 2;
+      if (l2q2b === 'Термическое разложение') score2 += 2;
+
+      const l2q3 = document.getElementById('l2q3').value.toLowerCase();
+      if (l2q3.includes('меньше') && (l2q3.includes('воздух') || l2q3.includes('молекулярная масса'))) score2 += 1;
+
+      const l2q4 = document.getElementById('l2q4').value.trim().toLowerCase();
+      if (l2q4 === 'железо' || l2q4 === 'fe') score2 += 1;
+
+      if (answers['5. Верно ли утверждение: «Аммиак горит в кислороде без катализатора, образуя азот»?'] === 'yes') score2 += 1;
+
+      // === УРОВЕНЬ 3 ===
+      let score3 = 0;
+
+      const l3q1 = document.getElementById('l3q1').value.toLowerCase();
+      if (l3q1.includes('4.48') || l3q1.includes('4,48') || l3q1.includes('4480')) score3 += 2;
+
+      const l3q2 = document.getElementById('l3q2').value.toLowerCase();
+      if (l3q2.includes('давление') && l3q2.includes('равновесие') && l3q2.includes('вправо')) score3 += 2;
+
+      const l3q3 = document.getElementById('l3q3').value;
+      if (l3q3.includes('91') || l3q3.includes('92') || l3q3.includes('90')) score3 += 2;
+
+      const l3q4 = document.getElementById('l3q4').value.toLowerCase();
+      let appCount = 0;
+      if (l3q4.includes('удобрение') || l3q4.includes('fertilizer')) appCount++;
+      if (l3q4.includes('холод') || l3q4.includes('refrigerant')) appCount++;
+      if (l3q4.includes('медицина') || l3q4.includes('нашатыр')) appCount++;
+      if (appCount >= 2) score3 += 2;
+
+      const l3q5 = document.getElementById('l3q5').value.toLowerCase();
+      if (l3q5.includes('растворяется') && l3q5.includes('вода')) score3 += 2;
+
+      const totalRaw = score1 + score2 + score3; // максимум 30
+      const grade10 = Math.round((totalRaw / 30) * 10); // 0–10
+
+      let emoji = '😐';
+      if (grade10 >= 9) emoji = '🌟';
+      else if (grade10 >= 7) emoji = '😊';
+      else if (grade10 >= 5) emoji = '🙂';
+      else if (grade10 >= 3) emoji = '🤔';
+      else emoji = '😞';
+
+      const resultText = `
+        <div>Вы набрали <strong>${totalRaw} из 30</strong> баллов</div>
+        <div style="font-size:1.6rem; margin-top:0.5rem;">Ваша оценка: <strong>${grade10}/10</strong> ${emoji}</div>
+      `;
+      document.getElementById('finalResult').innerHTML = resultText;
+
+      document.getElementById('step3').classList.remove('hidden');
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('restartBtn').classList.remove('hidden');
+
+      setupFlask();
+    }
+
+    function setupFlask() {
+      const flask = document.querySelector('.flask');
+      const liquid = document.getElementById('liquid');
+      let isDragging = false;
+      let startY, startHeight;
+
+      const mouseDown = (clientY) => {
+        isDragging = true;
+        startY = clientY;
+        startHeight = parseFloat(window.getComputedStyle(liquid).height) || 0;
+        flask.style.cursor = 'grabbing';
+      };
+
+      const mouseMove = (clientY) => {
+        if (!isDragging) return;
+        const dy = startY - clientY;
+        let newHeight = startHeight + dy;
+        newHeight = Math.max(0, Math.min(200, newHeight));
+        liquid.style.height = `${newHeight}px`;
+        if (newHeight >= 180) setTimeout(showReflexionQuestion, 500);
+      };
+
+      const mouseUp = () => {
+        isDragging = false;
+        flask.style.cursor = 'default';
+      };
+
+      flask.addEventListener('mousedown', e => mouseDown(e.clientY));
+      document.addEventListener('mousemove', e => mouseMove(e.clientY));
+      document.addEventListener('mouseup', mouseUp);
+
+      flask.addEventListener('touchstart', e => {
+        e.preventDefault();
+        mouseDown(e.touches[0].clientY);
+      });
+      document.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        e.preventDefault();
+        mouseMove(e.touches[0].clientY);
+      });
+      document.addEventListener('touchend', mouseUp);
+    }
+
+    function showReflexionQuestion() {
+      const flask = document.querySelector('.flask');
+      flask.innerHTML += `
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:1.2rem;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.2);">
+          <h3 style="color:var(--dark-blue);margin-bottom:1rem;">💡 Рефлексия</h3>
+          <p>Как вы думаете, почему аммиак опасен для человека при высоких концентрациях?</p>
+          <button onclick="hideQuestion()" style="margin-top:1rem;">Понятно</button>
+        </div>
+      `;
+    }
+
+    function hideQuestion() {
+      document.querySelector('.flask').innerHTML = `
+        <div class="flask-neck"></div>
+        <div class="flask-label">Заполните колбу</div>
+        <div class="liquid" id="liquid" style="height: 100%;"></div>
+      `;
+    }
+
+    function restart() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
